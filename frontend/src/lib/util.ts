@@ -343,22 +343,21 @@ export function useFilterFunc<
 
   // Tables memoize their rows on this function, so a new identity per render would throw away
   // everything derived from those rows, filter dropdown options included.
-  return React.useMemo(
-    () => (item: T, search?: string) => {
+  return React.useMemo(() => {
+    const criteria = criteriaKey === undefined ? undefined : (JSON.parse(criteriaKey) as string[]);
+    return (item: T, search?: string) => {
       if (item?.metadata) {
         return filterResource(
           item as KubeObjectInterface | KubeEvent,
           filter,
           search,
-          matchCriteria,
+          criteria,
           ignoreNamespaceFilter
         );
       }
-      return filterGeneric<T>(item, search, matchCriteria);
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filter, criteriaKey, ignoreNamespaceFilter]
-  );
+      return filterGeneric<T>(item, search, criteria);
+    };
+  }, [filter, criteriaKey, ignoreNamespaceFilter]);
 }
 
 export function useErrorState(dependentSetter?: (...args: any) => void) {

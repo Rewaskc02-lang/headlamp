@@ -539,14 +539,21 @@ describe('useFilterFunc', () => {
   });
 
   it('returns a new function when the match criteria change', () => {
-    const { result, rerender } = renderHook(({ criteria }) => useFilterFunc(criteria), {
-      initialProps: { criteria: ['a'] },
-      wrapper: withStore,
-    });
+    const { result, rerender } = renderHook(
+      ({ criteria }) => useFilterFunc<{ a: string; b: string }>(criteria),
+      {
+        initialProps: { criteria: ['.a'] },
+        wrapper: withStore,
+      }
+    );
     const first = result.current;
+    const item = { a: 'alpha', b: 'beta' };
+    expect(first(item, 'alpha')).toBe(true);
 
-    rerender({ criteria: ['b'] });
+    rerender({ criteria: ['.b'] });
 
     expect(result.current).not.toBe(first);
+    expect(result.current(item, 'alpha')).toBe(false);
+    expect(result.current(item, 'beta')).toBe(true);
   });
 });
